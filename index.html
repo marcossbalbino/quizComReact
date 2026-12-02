@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Dev: TypeScript, NestJS e React</title>
+<style>
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #f1f4f9;
+  color: #1f2937;
+  line-height: 1.5;
+  margin: 0;
+  padding: 20px;
+}
+
+#root {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+h1 {
+  margin-top: 0;
+  color: #1e3a8a;
+}
+
+h2 {
+  font-size: 20px;
+  margin: 10px 0 20px 0;
+}
+
+.card {
+  background-color: white;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.mut {
+  color: #6b7280;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.tag {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  font-weight: bold;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.bar {
+  height: 10px;
+  background-color: #e5e7eb;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 10px;
+  background-color: #2563eb;
+  transition: width 0.3s;
+}
+
+.opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-family: inherit;
+  color: #1f2937;
+  background-color: white;
+  border: 2px solid #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.opt b {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+  text-align: center;
+  margin-right: 10px;
+  background-color: #e5e7eb;
+  border-radius: 50%;
+  font-size: 14px;
+}
+
+.opt:hover:enabled {
+  border-color: #2563eb;
+  background-color: #eff6ff;
+}
+
+.opt:disabled {
+  cursor: default;
+}
+
+.ok {
+  background-color: #dcfce7;
+  border-color: #16a34a;
+}
+
+.bad {
+  background-color: #fee2e2;
+  border-color: #dc2626;
+}
+
+.btn {
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  font-family: inherit;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn:hover {
+  background-color: #1d4ed8;
+}
+
+.row {
+  margin-top: 10px;
+}
+
+.big {
+  font-size: 56px;
+  font-weight: bold;
+  color: #1e3a8a;
+}
+
+.verd {
+  font-size: 24px;
+  font-weight: bold;
+  margin: 8px 0;
+}
+
+.verd.ok {
+  color: #16a34a;
+  background-color: transparent;
+  border: none;
+}
+
+.verd.bad {
+  color: #dc2626;
+  background-color: transparent;
+  border: none;
+}
+
+.rev {
+  border-top: 1px solid #e5e7eb;
+  padding: 10px 0;
+  font-size: 15px;
+}
+
+@media (max-width: 500px) {
+  body {
+    padding: 10px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+}
+
+h3 {
+  margin-top: 24px;
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState } = React;
+
+const MIN_APROVACAO = 14; // 70% de 20 questões
+
+const QUESTOES = [
+  // TypeScript
+  { t: "TypeScript", q: "Qual estrutura descreve o formato de um objeto e existe apenas em tempo de compilação, sem aparecer no JavaScript gerado?", o: ["class", "interface", "enum", "function", "const"], a: 1 },
+  { t: "TypeScript", q: "Qual utility type torna todas as propriedades de um tipo opcionais?", o: ["Required<T>", "Readonly<T>", "Pick<T>", "Partial<T>", "Omit<T>"], a: 3 },
+  { t: "TypeScript", q: "Qual é a diferença entre unknown e any?", o: ["unknown só aceita números", "any exige verificação de tipo antes do uso", "unknown exige verificação de tipo antes de ser usado", "Não há diferença", "unknown só existe em classes"], a: 2 },
+  { t: "TypeScript", q: "Como declarar uma variável que pode receber string ou number?", o: ["let x: string & number", "let x: string | number", "let x: string || number", "let x: string, number", "let x: string + number"], a: 1 },
+  { t: "TypeScript", q: "Em function id<T>(x: T): T, o que representa o T?", o: ["Uma constante global", "Um decorator", "Uma classe base", "Um parâmetro de tipo (generics)", "Um módulo importado"], a: 3 },
+  { t: "TypeScript", q: "O que o operador ?. (encadeamento opcional) faz ao acessar uma propriedade de um valor null ou undefined?", o: ["Retorna undefined sem lançar erro", "Lança um TypeError", "Retorna null", "Retorna uma string vazia", "Retorna false"], a: 0 },
+  { t: "TypeScript", q: "O que o modificador readonly faz em uma propriedade?", o: ["Torna a propriedade privada", "Torna a propriedade opcional", "Impede a leitura da propriedade", "Converte a propriedade em string", "Impede que ela seja reatribuída após a inicialização"], a: 4 },
+  // NestJS
+  { t: "NestJS", q: "Qual decorator marca uma classe como controlador, responsável por tratar requisições HTTP?", o: ["@Injectable()", "@Controller()", "@Module()", "@Get()", "@Pipe()"], a: 1 },
+  { t: "NestJS", q: "Qual decorator deve ser aplicado a um service para que ele possa ser injetado como dependência?", o: ["@Entity()", "@Guard()", "@Body()", "@Param()", "@Injectable()"], a: 4 },
+  { t: "NestJS", q: "No NestJS, qual elemento agrupa controllers e providers relacionados?", o: ["Module", "Pipe", "Interceptor", "Filter", "Middleware"], a: 0 },
+  { t: "NestJS", q: "Em @Get(\":id\"), qual decorator lê o valor de id dentro do método do controller?", o: ["@Body(\"id\")", "@Query(\"id\")", "@Headers(\"id\")", "@Param(\"id\")", "@Req(\"id\")"], a: 3 },
+  { t: "NestJS", q: "Qual é a função típica de um Pipe, como o ValidationPipe?", o: ["Definir as rotas da aplicação", "Gerenciar conexões com o banco", "Transformar e validar os dados de entrada", "Compilar o TypeScript", "Renderizar páginas HTML"], a: 2 },
+  { t: "NestJS", q: "Qual elemento decide se uma requisição pode continuar, sendo muito usado para autorização?", o: ["Pipe", "Guard", "Provider", "DTO", "Repository"], a: 1 },
+  // React
+  { t: "React", q: "Qual hook cria e gerencia estado local em um componente funcional?", o: ["useState", "useContext", "useMemo", "useCallback", "useId"], a: 0 },
+  { t: "React", q: "Como um componente pai envia dados para um componente filho?", o: ["Usando document.getElementById", "Por meio de props", "Usando localStorage obrigatoriamente", "Chamando o useEffect do filho", "Alterando o JSX do filho diretamente"], a: 1 },
+  { t: "React", q: "Quando useEffect recebe um array de dependências vazio ([]), o efeito é executado:", o: ["A cada renderização", "Somente quando o estado muda", "Uma única vez, após a montagem do componente", "Nunca", "Antes da primeira renderização"], a: 2 },
+  { t: "React", q: "Para que serve a prop key ao renderizar listas?", o: ["Criptografar os dados", "Definir o estilo do item", "Ordenar a lista automaticamente", "Impedir a renderização do item", "Ajudar o React a identificar cada item entre renderizações"], a: 4 },
+  { t: "React", q: "Por que não se deve alterar o estado diretamente, como em lista.push(item), em vez de usar a função set?", o: ["O JavaScript proíbe alterar arrays", "O React pode não perceber a mudança e não atualizar a tela", "O push é mais lento que o spread", "O estado vira constante", "Gera erro de sintaxe no JSX"], a: 1 },
+  { t: "React", q: "O que é JSX?", o: ["Um banco de dados do React", "Uma biblioteca de rotas", "Um gerenciador de estado", "Uma sintaxe que permite escrever marcação parecida com HTML dentro do JavaScript", "Um servidor de desenvolvimento"], a: 3 },
+  { t: "React", q: "Qual é a principal finalidade do useContext?", o: ["Criar estado local", "Fazer requisições HTTP", "Consumir valores compartilhados sem repassar props por vários níveis", "Memorizar cálculos", "Estilizar componentes"], a: 2 },
+];
+
+const LETRAS = ["A", "B", "C", "D", "E"];
+
+function App() {
+  const [etapa, setEtapa] = useState("inicio"); // inicio | quiz | fim
+  const [i, setI] = useState(0);
+  const [marcada, setMarcada] = useState(null);
+  const [respostas, setRespostas] = useState([]);
+
+  const acertos = respostas.filter((r, n) => r === QUESTOES[n].a).length;
+  const total = QUESTOES.length;
+
+  function iniciar() { setI(0); setMarcada(null); setRespostas([]); setEtapa("quiz"); }
+  function responder(n) {
+    if (marcada !== null) return;
+    setMarcada(n);
+    setRespostas([...respostas, n]);
+  }
+  function proxima() {
+    if (i + 1 < total) { setI(i + 1); setMarcada(null); }
+    else setEtapa("fim");
+  }
+
+  if (etapa === "inicio") {
+    return (
+      <div className="card">
+        <h1>Quiz Dev</h1>
+        <p>Teste seus conhecimentos em TypeScript, NestJS e React.</p>
+        <ul>
+          <li>{total} questões de múltipla escolha</li>
+          <li>5 alternativas por questão, só uma correta</li>
+          <li>Cada acerto vale 1 ponto</li>
+          <li>Nota mínima para aprovação: {MIN_APROVACAO} acertos</li>
+        </ul>
+        <button className="btn" onClick={iniciar}>Começar</button>
+      </div>
+    );
+  }
+
+  if (etapa === "fim") {
+    const ok = acertos >= MIN_APROVACAO;
+    return (
+      <div className="card">
+        <h1>Resultado</h1>
+        <div className="big">{acertos} / {total}</div>
+        <div className={"verd " + (ok ? "ok" : "bad")}>{ok ? "Aprovado" : "Reprovado"}</div>
+        <p className="mut">Nota mínima: {MIN_APROVACAO} acertos.</p>
+        <button className="btn" onClick={iniciar}>Refazer quiz</button>
+
+        <h3>Revisão</h3>
+        {QUESTOES.map((qt, n) => {
+          const certo = respostas[n] === qt.a;
+          return (
+            <div className="rev" key={n}>
+              <div><b style={{ color: certo ? "green" : "red" }}>{certo ? "Acertou" : "Errou"}</b> · {n + 1}. {qt.q}</div>
+              {!certo && <div className="mut">Correta: {LETRAS[qt.a]}) {qt.o[qt.a]}</div>}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  const qt = QUESTOES[i];
+  return (
+    <div className="card">
+      <div className="top">
+        <span className="tag">{qt.t}</span>
+        <span>Questão {i + 1} de {total} · Pontos: <b>{acertos}</b></span>
+      </div>
+      <div className="bar"><i style={{ width: ((i + (marcada !== null ? 1 : 0)) / total) * 100 + "%" }}></i></div>
+      <h2>{qt.q}</h2>
+      {qt.o.map((txt, n) => {
+        let cls = "opt";
+        if (marcada !== null) {
+          if (n === qt.a) cls += " ok";
+          else if (n === marcada) cls += " bad";
+        }
+        return (
+          <button key={n} className={cls} disabled={marcada !== null} onClick={() => responder(n)}>
+            <b>{LETRAS[n]}</b><span>{txt}</span>
+          </button>
+        );
+      })}
+      {marcada !== null && (
+        <div className="row">
+          <button className="btn" onClick={proxima}>{i + 1 < total ? "Próxima questão" : "Ver resultado"}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
